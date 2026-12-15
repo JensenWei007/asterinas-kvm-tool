@@ -34,10 +34,12 @@ tar -xf linux-7.3.tar.xz
 cd linux-7.3
 
 make ARCH=riscv defconfig
-# Select 'y' for all configuration options; for items requiring a numerical value, simply press Enter to use the default value.
-# Next, we need to disable SMP (multi-core support).
 
-make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j$(nproc) Image modules
+make ARCH=riscv menuconfig
+# Next, we need to disable multi-core support(Platform type->Symmetric Multi-Processing).
+
+make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j$(nproc)
+# All config just press "Enter"
 ```
 
 ### busybox
@@ -46,13 +48,17 @@ make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j$(nproc) Image modules
 git clone https://git.busybox.net/busybox
 cd busybox
 CROSS_COMPILE=riscv64-linux-gnu- make menuconfig
-# Select static compilation
+# Select static compilation(settings->Build static binary)
 
 CROSS_COMPILE=riscv64-linux-gnu- make -j $(nproc)
-CROSS_COMPILE=riscv64-linux-gnu- make install
+
+mkdir ~/busybox-temp/
+CROSS_COMPILE=riscv64-linux-gnu- make CONFIG_PREFIX=~/busybox-temp install
 # If an error occurs, you need to uncheck the tc option in the net->tc configuration.
 
 # Then, package it as a .cpio.gz file.
+cd ~/busybox-temp
+find . -print0 | cpio --null -ov --format=newc | gzip -9 > ~/rv.cpio.gz
 ```
 
 ### qemu(static)
