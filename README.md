@@ -66,14 +66,14 @@ find . -print0 | cpio --null -ov --format=newc | gzip -9 > ~/rv.cpio.gz
 Cross-compiling a fully static QEMU is quite cumbersome, as the configuration of the various static libraries involved is highly complex; therefore, I recommend performing the compilation within a RISC-V host environment.
 
 ```
-wget https://cdimage.ubuntu.com/releases/noble/release/ubuntu-24.04.2-preinstalled-server-riscv64.img.xz
+wget https://cdimage.ubuntu.com/ubuntu/releases/noble/release/ubuntu-24.04.5-preinstalled-server-riscv64.img.xz
 # 404 Just go to this website and find it yourself. Usually the version number has changed.
-xz -dk ubuntu-24.04.2-preinstalled-server-riscv64.img.xz
+xz -dk ubuntu-24.04.5-preinstalled-server-riscv64.img.xz
 
 git clone https://github.com/u-boot/u-boot.git
 cd u-boot
 make qemu-riscv64_smode_defconfig
-make -j8
+CROSS_COMPILE=riscv64-linux-gnu- make -j8
 
 # Here, we launch an Ubuntu instance for RISC-V and perform the compilation within it; although this requires a bit more waiting time, it is highly straightforward and convenient.
 cd ..
