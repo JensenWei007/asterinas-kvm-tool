@@ -69,6 +69,7 @@ Cross-compiling a fully static QEMU is quite cumbersome, as the configuration of
 wget https://cdimage.ubuntu.com/ubuntu/releases/noble/release/ubuntu-24.04.5-preinstalled-server-riscv64.img.xz
 # 404 Just go to this website and find it yourself. Usually the version number has changed.
 xz -dk ubuntu-24.04.5-preinstalled-server-riscv64.img.xz
+qemu-img resize -f raw ubuntu-24.04.5-preinstalled-server-riscv64.img +3G
 
 git clone https://github.com/u-boot/u-boot.git
 cd u-boot
@@ -82,7 +83,7 @@ qemu-system-riscv64 \
     -kernel u-boot/u-boot \
     -device virtio-net-device,netdev=eth0 -netdev user,id=eth0 \
     -device virtio-rng-pci \
-    -drive file=ubuntu-24.04.4-preinstalled-server-riscv64.img,format=raw,if=virtio
+    -drive file=ubuntu-24.04.5-preinstalled-server-riscv64.img,format=raw,if=virtio
 
 sudo apt-get update
 sudo apt-get install -y \
@@ -90,13 +91,16 @@ sudo apt-get install -y \
     zlib1g-dev ninja-build build-essential \
     libslirp-dev
 
-wget https://download.qemu.org/qemu-11.1.0.tar.xz
-tar -xJvf qemu-11.1.0.tar.xz
-cd qemu-11.1.0
+wget https://github.com/qemu/qemu/archive/refs/tags/v11.1.4.tar.gz
+tar -xzvf v11.1.4.tar.gz
+cd qemu-11.1.4
 
-wget https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.39/util-linux-2.39.3.tar.gz
-tar -xzf util-linux-2.39.3.tar.gz
-cd util-linux-2.39.3
+wget https://github.com/util-linux/util-linux/archive/refs/tags/v2.42.4.tar.gz
+tar -xzvf v2.42.4.tar.gz
+cd util-linux-2.42.4
+
+sudo apt install -y autoconf automake libtool gettext autopoint bison pkg-config flex python3-venv python3-pip
+./autogen.sh
 
 ./configure --enable-static --disable-shared --prefix=/usr/local \
         --disable-cramfs \
@@ -107,6 +111,8 @@ sudo make install
 # Check whether .a is generated.
 ls /usr/local/lib/libmount.a
 
+cd ..
+
 # Compile QEMU
 export LDFLAGS="-L/usr/local/lib -static"
 export CFLAGS="-I/usr/local/include"
@@ -116,6 +122,6 @@ export CFLAGS="-I/usr/local/include"
     --extra-ldflags="-Wl,--allow-multiple-definition"
     
 make -j$(nproc)
-
-# qemu/build/qemu-system-riscv64 is what we need, about 71M
+# build/qemu-system-riscv64 is what we need, about 71M
+# then quit qemu and get this from img file(you can use mount/umount)
 ```
