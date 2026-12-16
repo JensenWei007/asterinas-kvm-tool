@@ -44,7 +44,7 @@ make ARCH=riscv CROSS_COMPILE=riscv64-linux-gnu- -j$(nproc)
 
 ### busybox
 
-```
+```sh
 git clone https://git.busybox.net/busybox
 cd busybox
 CROSS_COMPILE=riscv64-linux-gnu- make menuconfig
@@ -65,7 +65,7 @@ find . -print0 | cpio --null -ov --format=newc | gzip -9 > ~/rv.cpio.gz
 
 Cross-compiling a fully static QEMU is quite cumbersome, as the configuration of the various static libraries involved is highly complex; therefore, I recommend performing the compilation within a RISC-V host environment.
 
-```
+```sh
 wget https://cdimage.ubuntu.com/ubuntu/releases/noble/release/ubuntu-24.04.5-preinstalled-server-riscv64.img.xz
 # 404 Just go to this website and find it yourself. Usually the version number has changed.
 xz -dk ubuntu-24.04.5-preinstalled-server-riscv64.img.xz
